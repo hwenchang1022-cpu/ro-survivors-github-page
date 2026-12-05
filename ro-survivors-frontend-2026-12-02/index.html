@@ -879,3 +879,38 @@
 </html>
 
 <!-- Deploy refresh after adding Lantern Festival reward unlock -->
+
+<script type="module">
+  import { cb as getFestivalOwned, cc as unlockFestival } from "./build/soul_linker-JI7_ZzFw.js";
+  const panel = document.getElementById("fe-col");
+  function addUnlockButton() {
+    if (!panel || panel.querySelector("#fe-unlock-all") || !panel.querySelector("[data-cos]")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ro-btn primary";
+    button.id = "fe-unlock-all";
+    const refresh = () => {
+      const owned = getFestivalOwned();
+      const items = [...panel.querySelectorAll("[data-cos]")];
+      for (const item of items) item.classList.toggle("own", owned.has(Number(item.dataset.cos)));
+      for (const group of panel.querySelectorAll(".fe-col-ball")) {
+        const entries = [...group.querySelectorAll("[data-cos]")];
+        const count = group.querySelector(".gc-col-head span");
+        if (count) count.textContent = count.textContent.replace(/\d+\s*\/\s*\d+/, entries.filter(item => owned.has(Number(item.dataset.cos))).length + "/" + entries.length);
+      }
+      const done = items.length === 49 && items.every(item => owned.has(Number(item.dataset.cos)));
+      button.disabled = done;
+      button.textContent = done ? "已取得全部活動獎勵" : "取得所有獎勵（49 件造型）";
+    };
+    button.addEventListener("click", () => {
+      const ids = [...panel.querySelectorAll("[data-cos]")].map(item => Number(item.dataset.cos));
+      if (ids.length !== 49) return;
+      unlockFestival(ids);
+      refresh();
+    });
+    panel.prepend(button);
+    refresh();
+  }
+  new MutationObserver(addUnlockButton).observe(panel || document.documentElement, { childList: true, subtree: true });
+  addUnlockButton();
+</script>
