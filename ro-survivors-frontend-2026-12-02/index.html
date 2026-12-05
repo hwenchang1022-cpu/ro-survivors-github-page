@@ -471,7 +471,38 @@
       </div>
     </div>
 
-    <div id="shop" class="overlay hidden">
+        <script type="module">
+      import { cb as getFestivalOwned, cc as unlockFestival, bS as cosmeticCatalog } from "./build/soul_linker-JI7_ZzFw.js";
+      const festivalBalls = new Set([0, 1, 2]);
+      function addFestivalUnlockButton() {
+        const panel = document.getElementById("fe-col");
+        if (!panel || panel.querySelector("#fe-unlock-all")) return;
+        const cosmetics = Object.values(cosmeticCatalog).filter(item => festivalBalls.has(item.ball));
+        if (cosmetics.length !== 49) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ro-btn primary";
+        button.id = "fe-unlock-all";
+        const refresh = () => {
+          const owned = getFestivalOwned();
+          panel.querySelectorAll("[data-cos]").forEach(item => item.classList.toggle("own", owned.has(Number(item.dataset.cos))));
+          panel.querySelectorAll(".fe-col-ball").forEach(group => {
+            const items = [...group.querySelectorAll("[data-cos]")];
+            const count = group.querySelector(".gc-col-head span");
+            if (count) count.textContent = count.textContent.replace(/\d+\s*\/\s*\d+/, items.filter(item => owned.has(Number(item.dataset.cos))).length + "/" + items.length);
+          });
+          const complete = cosmetics.every(item => owned.has(item.id));
+          button.disabled = complete;
+          button.textContent = complete ? "已取得全部活動獎勵" : "取得所有獎勵（49 件造型）";
+        };
+        button.addEventListener("click", () => { unlockFestival(cosmetics.map(item => item.id)); refresh(); });
+        panel.prepend(button);
+        refresh();
+      }
+      new MutationObserver(addFestivalUnlockButton).observe(document.documentElement, { childList: true, subtree: true });
+      addFestivalUnlockButton();
+    </script>
+<div id="shop" class="overlay hidden">
       <div class="ro-window shop-window">
         <div class="ro-title">Vendedor de minerales</div>
         <div class="ro-body">
